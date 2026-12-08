@@ -18,10 +18,13 @@ resolve_llm_dir() {
     echo "$ROOT/../现代大模型"
     return
   fi
-  # CI / Cloudflare：拉公开仓 shippingwang/llm
+  # CI / Cloudflare：每次拉公开仓最新 tip，避免 .cache 停在旧 commit
   local cache="$ROOT/.cache/llm"
-  if [[ ! -f "$cache/网站/mkdocs.yml" ]]; then
-    mkdir -p "$ROOT/.cache"
+  mkdir -p "$ROOT/.cache"
+  if [[ -d "$cache/.git" ]]; then
+    git -C "$cache" fetch --depth 1 origin
+    git -C "$cache" reset --hard FETCH_HEAD
+  else
     rm -rf "$cache"
     git clone --depth 1 https://github.com/shippingwang/llm.git "$cache"
   fi
@@ -38,8 +41,11 @@ resolve_research_dir() {
     return
   fi
   local cache="$ROOT/.cache/research"
-  if [[ ! -f "$cache/build.py" ]]; then
-    mkdir -p "$ROOT/.cache"
+  mkdir -p "$ROOT/.cache"
+  if [[ -d "$cache/.git" ]]; then
+    git -C "$cache" fetch --depth 1 origin
+    git -C "$cache" reset --hard FETCH_HEAD
+  else
     rm -rf "$cache"
     git clone --depth 1 https://github.com/shippingwang/research.git "$cache"
   fi
@@ -56,8 +62,11 @@ resolve_idea_dir() {
     return
   fi
   local cache="$ROOT/.cache/idea"
-  if [[ ! -f "$cache/build.py" ]]; then
-    mkdir -p "$ROOT/.cache"
+  mkdir -p "$ROOT/.cache"
+  if [[ -d "$cache/.git" ]]; then
+    git -C "$cache" fetch --depth 1 origin
+    git -C "$cache" reset --hard FETCH_HEAD
+  else
     rm -rf "$cache"
     git clone --depth 1 https://github.com/shippingwang/idea.git "$cache"
   fi
@@ -74,8 +83,11 @@ resolve_vision_dir() {
     return
   fi
   local cache="$ROOT/.cache/vlm"
-  if [[ ! -f "$cache/网站/mkdocs.yml" ]]; then
-    mkdir -p "$ROOT/.cache"
+  mkdir -p "$ROOT/.cache"
+  if [[ -d "$cache/.git" ]]; then
+    git -C "$cache" fetch --depth 1 origin
+    git -C "$cache" reset --hard FETCH_HEAD
+  else
     rm -rf "$cache"
     git clone --depth 1 https://github.com/shippingwang/vlm.git "$cache"
   fi
@@ -176,6 +188,7 @@ build_vision() {
   vlm="$(resolve_vision_dir)"
   web="$vlm/网站"
   echo "vision source → $web"
+  if [[ -d "$vlm/.git" ]]; then echo "vision git → $(git -C "$vlm" rev-parse --short HEAD)"; fi
 
   if ! command -v python3 >/dev/null; then
     echo "no python3, skip vision" >&2
