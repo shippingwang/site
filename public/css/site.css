@@ -177,6 +177,95 @@ body.home .nav__links a.is-active {
   border-bottom-color: #c5d4a1;
 }
 
+/* —— book 悬停下拉 —— */
+.nav-book {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-book__trigger {
+  cursor: pointer;
+}
+
+.nav-book__panel {
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  min-width: 15.5rem;
+  padding: 0.55rem 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+  z-index: 60;
+}
+
+body.home .nav-book__panel,
+body.soon .nav-book__panel {
+  background: #1f211c;
+  border-color: rgba(244, 240, 230, 0.14);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.nav-book:hover .nav-book__panel,
+.nav-book:focus-within .nav-book__panel,
+.nav-book.is-open .nav-book__panel {
+  display: block;
+}
+
+.nav-book__panel a,
+.nav-book__panel .nav-book__soon {
+  display: block;
+  padding: 0.38rem 0.9rem;
+  font-size: 0.84rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  border-bottom: none !important;
+  white-space: nowrap;
+}
+
+.nav-book__panel a:hover {
+  color: var(--ink) !important;
+  background: color-mix(in srgb, var(--moss) 14%, transparent);
+}
+
+body.home .nav-book__panel a,
+body.soon .nav-book__panel a,
+body.home .nav-book__panel .nav-book__soon,
+body.soon .nav-book__panel .nav-book__soon {
+  color: rgba(244, 240, 230, 0.72);
+}
+
+body.home .nav-book__panel a:hover,
+body.soon .nav-book__panel a:hover {
+  color: #f4f0e6 !important;
+  background: rgba(197, 212, 161, 0.12);
+}
+
+.nav-book__group {
+  margin: 0.45rem 0 0.15rem;
+  padding: 0.2rem 0.9rem 0.1rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  opacity: 0.75;
+}
+
+body.home .nav-book__group,
+body.soon .nav-book__group {
+  color: rgba(244, 240, 230, 0.5);
+}
+
+.nav-book__soon {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.nav-book__all {
+  font-weight: 600;
+}
+
 /* —— home hero：少字 —— */
 .hero {
   min-height: calc(100vh - 3.2rem);
