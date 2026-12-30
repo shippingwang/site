@@ -11,9 +11,11 @@
   --line: rgba(42, 42, 40, 0.12);
   --font-display: "ZCOOL XiaoWei", "Songti SC", "Noto Serif SC", serif;
   --font-body: "Noto Serif SC", "Songti SC", "Source Han Serif SC", serif;
+  --font-nav-links: "Noto Serif SC", "Songti SC", serif;
   /* 与 idea 顶栏边距对齐：栏目落点更靠两侧 */
   --pad: clamp(0.85rem, 2.8vw, 1.6rem);
   --max: 48rem;
+  --nav-max: 48rem;
 }
 
 *,
@@ -150,6 +152,7 @@ body.home .nav__mark {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
+  font-family: var(--font-nav-links);
   font-size: 0.9rem;
   letter-spacing: 0.05em;
 }
