@@ -18,6 +18,103 @@
     });
   });
 
+  /* 书架：封面放大后进入正文 */
+  var entering = false;
+  function preferReduceMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function enterTome(anchor) {
+    var href = anchor.getAttribute("href");
+    if (!href) return;
+    if (entering) return;
+
+    if (preferReduceMotion()) {
+      window.location.href = href;
+      return;
+    }
+
+    var img = anchor.querySelector(".tome__art img");
+    if (!img) {
+      window.location.href = href;
+      return;
+    }
+
+    entering = true;
+    var rect = img.getBoundingClientRect();
+    var overlay = document.createElement("div");
+    overlay.className = "tome-enter";
+    overlay.setAttribute("aria-hidden", "true");
+
+    var veil = document.createElement("div");
+    veil.className = "tome-enter__veil";
+
+    var cover = document.createElement("div");
+    cover.className = "tome-enter__cover";
+    cover.style.top = rect.top + "px";
+    cover.style.left = rect.left + "px";
+    cover.style.width = rect.width + "px";
+    cover.style.height = rect.height + "px";
+
+    var clone = img.cloneNode(true);
+    clone.removeAttribute("loading");
+    cover.appendChild(clone);
+    overlay.appendChild(veil);
+    overlay.appendChild(cover);
+    document.body.appendChild(overlay);
+    document.body.classList.add("is-tome-entering");
+
+    var maxW = Math.min(window.innerWidth * 0.92, 42 * 16);
+    var maxH = window.innerHeight * 0.88;
+    var ratio = 3 / 4;
+    var targetW = maxW;
+    var targetH = targetW / ratio;
+    if (targetH > maxH) {
+      targetH = maxH;
+      targetW = targetH * ratio;
+    }
+    var targetLeft = (window.innerWidth - targetW) / 2;
+    var targetTop = (window.innerHeight - targetH) / 2;
+
+    requestAnimationFrame(function () {
+      overlay.classList.add("is-on");
+      requestAnimationFrame(function () {
+        overlay.classList.add("is-expand");
+        cover.style.top = targetTop + "px";
+        cover.style.left = targetLeft + "px";
+        cover.style.width = targetW + "px";
+        cover.style.height = targetH + "px";
+      });
+    });
+
+    var done = false;
+    function go() {
+      if (done) return;
+      done = true;
+      try {
+        sessionStorage.setItem("tome-enter-src", img.currentSrc || img.src);
+        sessionStorage.setItem("tome-enter-href", href);
+      } catch (err) {}
+      window.location.href = href;
+    }
+
+    cover.addEventListener("transitionend", function onEnd(e) {
+      if (e.propertyName !== "width" && e.propertyName !== "transform") return;
+      cover.removeEventListener("transitionend", onEnd);
+      window.setTimeout(go, 90);
+    });
+    window.setTimeout(go, 980);
+  }
+
+  document.querySelectorAll("a.tome[data-tome-enter]").forEach(function (anchor) {
+    anchor.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.button !== 0) return;
+      e.preventDefault();
+      enterTome(anchor);
+    });
+  });
+
   var nodes = document.querySelectorAll(".reveal");
   if (!nodes.length || !("IntersectionObserver" in window)) {
     nodes.forEach(function (el) {
