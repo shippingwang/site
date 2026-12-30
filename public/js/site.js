@@ -76,10 +76,10 @@
     document.body.appendChild(overlay);
     document.body.classList.add("is-tome-entering");
 
-    /* 适度放大：比卡片大一圈，不到全屏 */
-    var maxW = Math.min(window.innerWidth * 0.56, 22 * 16);
-    var maxH = window.innerHeight * 0.58;
-    var ratio = rect.width / Math.max(rect.height, 1);
+    /* 第一版倾斜放大：接近满屏的竖幅封面 */
+    var maxW = Math.min(window.innerWidth * 0.92, 42 * 16);
+    var maxH = window.innerHeight * 0.88;
+    var ratio = 3 / 4;
     var targetW = maxW;
     var targetH = targetW / ratio;
     if (targetH > maxH) {
@@ -93,13 +93,13 @@
     function go() {
       if (done) return;
       done = true;
-      /* 遮罩留给 pagehide 清；跳转前若清掉会闪回书架 */
       window.location.href = href;
     }
 
-    function startFade() {
+    function startWipe() {
+      if (overlay.classList.contains("is-fade")) return;
       overlay.classList.add("is-fade");
-      window.setTimeout(go, 420);
+      window.setTimeout(go, 680);
     }
 
     requestAnimationFrame(function () {
@@ -116,11 +116,11 @@
     cover.addEventListener("transitionend", function onEnd(e) {
       if (e.propertyName !== "width" && e.propertyName !== "transform") return;
       cover.removeEventListener("transitionend", onEnd);
-      startFade();
+      startWipe();
     });
     window.setTimeout(function () {
-      if (!overlay.classList.contains("is-fade")) startFade();
-    }, 720);
+      if (!overlay.classList.contains("is-fade")) startWipe();
+    }, 860);
   }
 
   document.querySelectorAll("a.tome[data-tome-enter]").forEach(function (anchor) {
