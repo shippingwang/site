@@ -147,7 +147,7 @@ if want product; then
     python3 "$PRODUCT_DIR/build.py"
   fi
   push_repo "$PRODUCT_DIR" product \
-    products static build.py README.md .gitignore
+    products static build.py preview.html README.md .gitignore
 fi
 
 # —— site 壳：public / scripts / wrangler ——
