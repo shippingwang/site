@@ -18,16 +18,28 @@
     });
   });
 
-  /* 书架：封面放大后进入正文 */
+  /* 书架：封面放大 → 淡出 → 进入正文 */
   var entering = false;
+
   function preferReduceMotion() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
+  function resetTomeEnter() {
+    entering = false;
+    document.body.classList.remove("is-tome-entering");
+    document.querySelectorAll(".tome-enter").forEach(function (el) {
+      el.remove();
+    });
+  }
+
+  /* 回退时 bfcache 会还原离开前的 DOM；离开前清干净，回来再兜底一次 */
+  window.addEventListener("pagehide", resetTomeEnter);
+  window.addEventListener("pageshow", resetTomeEnter);
+
   function enterTome(anchor) {
     var href = anchor.getAttribute("href");
-    if (!href) return;
-    if (entering) return;
+    if (!href || entering) return;
 
     if (preferReduceMotion()) {
       window.location.href = href;
@@ -64,9 +76,10 @@
     document.body.appendChild(overlay);
     document.body.classList.add("is-tome-entering");
 
-    var maxW = Math.min(window.innerWidth * 0.92, 42 * 16);
-    var maxH = window.innerHeight * 0.88;
-    var ratio = 3 / 4;
+    /* 适度放大：比卡片大一圈，不到全屏 */
+    var maxW = Math.min(window.innerWidth * 0.56, 22 * 16);
+    var maxH = window.innerHeight * 0.58;
+    var ratio = rect.width / Math.max(rect.height, 1);
     var targetW = maxW;
     var targetH = targetW / ratio;
     if (targetH > maxH) {
@@ -75,6 +88,19 @@
     }
     var targetLeft = (window.innerWidth - targetW) / 2;
     var targetTop = (window.innerHeight - targetH) / 2;
+
+    var done = false;
+    function go() {
+      if (done) return;
+      done = true;
+      /* 遮罩留给 pagehide 清；跳转前若清掉会闪回书架 */
+      window.location.href = href;
+    }
+
+    function startFade() {
+      overlay.classList.add("is-fade");
+      window.setTimeout(go, 420);
+    }
 
     requestAnimationFrame(function () {
       overlay.classList.add("is-on");
@@ -87,23 +113,14 @@
       });
     });
 
-    var done = false;
-    function go() {
-      if (done) return;
-      done = true;
-      try {
-        sessionStorage.setItem("tome-enter-src", img.currentSrc || img.src);
-        sessionStorage.setItem("tome-enter-href", href);
-      } catch (err) {}
-      window.location.href = href;
-    }
-
     cover.addEventListener("transitionend", function onEnd(e) {
       if (e.propertyName !== "width" && e.propertyName !== "transform") return;
       cover.removeEventListener("transitionend", onEnd);
-      window.setTimeout(go, 90);
+      startFade();
     });
-    window.setTimeout(go, 980);
+    window.setTimeout(function () {
+      if (!overlay.classList.contains("is-fade")) startFade();
+    }, 720);
   }
 
   document.querySelectorAll("a.tome[data-tome-enter]").forEach(function (anchor) {

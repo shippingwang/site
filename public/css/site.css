@@ -350,9 +350,9 @@ body.soon .nav-book__group {
   padding-left: 0.35rem;
 }
 
-/* —— book gallery：封面为主 —— */
+/* —— book gallery：封面 + 下方留白 —— */
 .wrap--shelf {
-  width: min(100% - var(--pad) * 2, 54rem);
+  width: min(100% - var(--pad) * 2, 50rem);
 }
 
 .shelf {
@@ -360,11 +360,11 @@ body.soon .nav-book__group {
 }
 
 .shelf + .shelf {
-  margin-top: 3rem;
+  margin-top: 2.75rem;
 }
 
 .shelf__label {
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.35rem;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 1.05rem;
@@ -376,7 +376,8 @@ body.soon .nav-book__group {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
-  gap: 1.15rem;
+  gap: 1rem;
+  padding: 0 0.1rem;
 }
 
 .tome {
@@ -387,29 +388,35 @@ body.soon .nav-book__group {
 }
 
 .shelf__row:hover .tome:not(:hover) {
-  opacity: 0.48;
-  filter: saturate(0.75);
+  opacity: 0.55;
+  filter: saturate(0.82);
 }
 
 .tome__card {
-  position: relative;
-  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  aspect-ratio: 3 / 4.15;
   overflow: hidden;
-  background: #1c1b19;
-  border-radius: 0.12rem;
-  box-shadow: 0 10px 22px rgba(42, 42, 40, 0.1);
-  transition: transform 280ms ease, box-shadow 280ms ease;
+  background: #faf7f2;
+  border: 1px solid #e6e1d6;
+  border-radius: 0.14rem;
+  box-shadow: 0 8px 16px rgba(42, 42, 40, 0.05);
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
 }
 
 a.tome:hover .tome__card {
-  transform: translateY(-6px) scale(1.015);
-  box-shadow: 0 18px 36px rgba(42, 42, 40, 0.16);
+  transform: translateY(-4px);
+  border-color: #cfc7b8;
+  box-shadow: 0 14px 24px rgba(42, 42, 40, 0.1);
 }
 
 .tome__art {
-  position: absolute;
-  inset: 0;
+  flex: 0 0 58%;
+  min-height: 0;
   overflow: hidden;
+  background: #f0ebe2;
+  border-bottom: 1px solid #e6e1d6;
 }
 
 .tome__art img {
@@ -417,54 +424,55 @@ a.tome:hover .tome__card {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transform: scale(1.02);
-  transition: transform 480ms ease;
+  transition: transform 420ms ease;
 }
 
 a.tome:hover .tome__art img {
-  transform: scale(1.07);
+  transform: scale(1.04);
 }
 
-.tome__meta {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 2.4rem 0.85rem 0.9rem;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(18, 17, 15, 0.55) 42%,
-    rgba(18, 17, 15, 0.88) 100%
-  );
-  color: #f4f0e6;
-  pointer-events: none;
+.tome__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0.8rem 0.75rem 0.9rem;
+  min-height: 0;
+  background: #faf7f2;
 }
 
 .tome__vol {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   letter-spacing: 0.22em;
-  color: rgba(244, 240, 230, 0.72);
+  color: var(--ink-soft);
 }
 
 .tome__name {
-  margin: 0.28rem 0 0.45rem;
+  margin: 0.32rem 0 0.5rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(0.92rem, 2.1vw, 1.08rem);
+  font-size: clamp(0.9rem, 2.1vw, 1.05rem);
   letter-spacing: 0.08em;
   line-height: 1.35;
-  color: #f4f0e6;
+  color: var(--ink);
+}
+
+.tome__blurb {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
 }
 
 .tome__seal {
-  margin: 0;
+  margin: auto 0 0;
+  padding-top: 0.55rem;
   font-family: var(--font-display);
   font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  color: #e0b4a4;
+  letter-spacing: 0.12em;
+  color: #a65d4c;
 }
 
 .tome--soon {
@@ -476,15 +484,11 @@ a.tome:hover .tome__art img {
   box-shadow: none;
 }
 
-.tome--soon .tome__art img {
-  filter: grayscale(0.2);
-}
-
 .tome--draft {
   opacity: 0.82;
 }
 
-/* 点封面进入：克隆封面放大 */
+/* 点封面进入：放大 → 淡出 → 跳转 */
 .tome-enter {
   position: fixed;
   inset: 0;
@@ -497,27 +501,32 @@ a.tome:hover .tome__art img {
   inset: 0;
   background: var(--paper);
   opacity: 0;
-  transition: opacity 520ms ease;
+  transition: opacity 420ms ease;
 }
 
 .tome-enter.is-on .tome-enter__veil {
+  opacity: 0.92;
+}
+
+.tome-enter.is-fade .tome-enter__veil {
   opacity: 1;
 }
 
 .tome-enter__cover {
   position: fixed;
   overflow: hidden;
-  border-radius: 0.12rem;
-  box-shadow: 0 24px 60px rgba(20, 18, 14, 0.35);
+  border-radius: 0.14rem;
+  box-shadow: 0 18px 40px rgba(20, 18, 14, 0.28);
   transform-origin: center center;
-  will-change: top, left, width, height, transform, border-radius;
+  opacity: 1;
+  will-change: top, left, width, height, transform, opacity;
   transition:
-    top 680ms cubic-bezier(0.22, 1, 0.36, 1),
-    left 680ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 680ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 680ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 680ms ease;
+    top 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 380ms ease;
 }
 
 .tome-enter__cover img {
@@ -528,15 +537,19 @@ a.tome:hover .tome__art img {
 }
 
 .tome-enter.is-expand .tome-enter__cover {
-  transform: perspective(1200px) rotateY(-8deg) scale(1.02);
-  border-radius: 0;
+  transform: perspective(1200px) rotateY(-5deg);
+}
+
+.tome-enter.is-fade .tome-enter__cover {
+  opacity: 0;
+  transform: perspective(1200px) rotateY(-5deg) scale(1.03);
 }
 
 body.is-tome-entering .nav,
 body.is-tome-entering .foot,
 body.is-tome-entering .shelf {
   opacity: 0;
-  transition: opacity 360ms ease;
+  transition: opacity 280ms ease;
 }
 
 .idea-grid {
@@ -623,21 +636,26 @@ body.soon .foot {
   }
 
   .shelf__row {
-    gap: 0.55rem;
+    gap: 0.5rem;
   }
 
-  .tome__meta {
-    padding: 1.8rem 0.55rem 0.7rem;
+  .tome__body {
+    padding: 0.65rem 0.55rem 0.75rem;
   }
 
   .tome__name {
     letter-spacing: 0.04em;
-    font-size: 0.82rem;
+    font-size: 0.84rem;
+  }
+
+  .tome__blurb {
+    font-size: 0.64rem;
+    line-height: 1.45;
   }
 
   .tome__seal {
-    font-size: 0.58rem;
-    letter-spacing: 0.08em;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
   }
 
   .shelf__row:hover .tome:not(:hover) {
