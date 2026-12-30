@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 拼个人站 dist/；编入 llm / vision / research / idea 内容仓
+# 拼个人站 dist/；编入 llm / vision / research / idea / life / product 内容仓
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="$ROOT/dist"
@@ -90,6 +90,48 @@ resolve_vision_dir() {
   else
     rm -rf "$cache"
     git clone --depth 1 https://github.com/shippingwang/vlm.git "$cache"
+  fi
+  echo "$cache"
+}
+
+resolve_life_dir() {
+  if [[ -n "${LIFE_DIR:-}" && -f "${LIFE_DIR}/build.py" ]]; then
+    echo "$LIFE_DIR"
+    return
+  fi
+  if [[ -f "$ROOT/../life/build.py" ]]; then
+    echo "$ROOT/../life"
+    return
+  fi
+  local cache="$ROOT/.cache/life"
+  mkdir -p "$ROOT/.cache"
+  if [[ -d "$cache/.git" ]]; then
+    git -C "$cache" fetch --depth 1 origin
+    git -C "$cache" reset --hard FETCH_HEAD
+  else
+    rm -rf "$cache"
+    git clone --depth 1 https://github.com/shippingwang/life.git "$cache"
+  fi
+  echo "$cache"
+}
+
+resolve_product_dir() {
+  if [[ -n "${PRODUCT_DIR:-}" && -f "${PRODUCT_DIR}/build.py" ]]; then
+    echo "$PRODUCT_DIR"
+    return
+  fi
+  if [[ -f "$ROOT/../product/build.py" ]]; then
+    echo "$ROOT/../product"
+    return
+  fi
+  local cache="$ROOT/.cache/product"
+  mkdir -p "$ROOT/.cache"
+  if [[ -d "$cache/.git" ]]; then
+    git -C "$cache" fetch --depth 1 origin
+    git -C "$cache" reset --hard FETCH_HEAD
+  else
+    rm -rf "$cache"
+    git clone --depth 1 https://github.com/shippingwang/product.git "$cache"
   fi
   echo "$cache"
 }
@@ -280,6 +322,56 @@ if build_idea; then
   :
 else
   echo "idea build failed; keeping public/idea placeholder" >&2
+fi
+
+build_life() {
+  local src
+  src="$(resolve_life_dir)"
+  echo "life source → $src"
+  if ! command -v python3 >/dev/null; then
+    echo "no python3, skip life" >&2
+    return 1
+  fi
+  if [[ ! -f "$src/build.py" ]]; then
+    echo "life build.py missing" >&2
+    return 1
+  fi
+  python3 "$src/build.py"
+  rm -rf "$DIST/life"
+  mkdir -p "$DIST/life"
+  cp -a "$src/dist/." "$DIST/life/"
+  echo "life → $DIST/life"
+}
+
+if build_life; then
+  :
+else
+  echo "life build failed; keeping public/life placeholder" >&2
+fi
+
+build_product() {
+  local src
+  src="$(resolve_product_dir)"
+  echo "product source → $src"
+  if ! command -v python3 >/dev/null; then
+    echo "no python3, skip product" >&2
+    return 1
+  fi
+  if [[ ! -f "$src/build.py" ]]; then
+    echo "product build.py missing" >&2
+    return 1
+  fi
+  python3 "$src/build.py"
+  rm -rf "$DIST/product"
+  mkdir -p "$DIST/product"
+  cp -a "$src/dist/." "$DIST/product/"
+  echo "product → $DIST/product"
+}
+
+if build_product; then
+  :
+else
+  echo "product build failed; keeping public/product placeholder" >&2
 fi
 
 echo "built → $DIST"

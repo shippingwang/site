@@ -7,11 +7,13 @@
 #   ./scripts/publish.sh llm
 #   ./scripts/publish.sh idea
 #   ./scripts/publish.sh vision
+#   ./scripts/publish.sh life
+#   ./scripts/publish.sh product
 #   ./scripts/publish.sh site
 #   ./scripts/publish.sh research llm # 可多选
 #
 # 环境变量（可选）：
-#   RESEARCH_DIR  LLM_DIR  IDEA_DIR  VISION_DIR  MSG
+#   RESEARCH_DIR  LLM_DIR  IDEA_DIR  VISION_DIR  LIFE_DIR  PRODUCT_DIR  MSG
 set -euo pipefail
 
 SITE_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -19,6 +21,8 @@ RESEARCH_DIR="${RESEARCH_DIR:-$SITE_ROOT/../research}"
 LLM_DIR="${LLM_DIR:-$SITE_ROOT/../现代大模型}"
 IDEA_DIR="${IDEA_DIR:-$SITE_ROOT/../idea}"
 VISION_DIR="${VISION_DIR:-$SITE_ROOT/../现代视觉模型}"
+LIFE_DIR="${LIFE_DIR:-$SITE_ROOT/../life}"
+PRODUCT_DIR="${PRODUCT_DIR:-$SITE_ROOT/../product}"
 MSG="${MSG:-publish $(date +%Y-%m-%d)}"
 
 TARGETS=()
@@ -126,6 +130,26 @@ if want vision; then
     书稿 网站 README.md .gitignore
 fi
 
+# —— life：摄影图库 + 文章 ——
+if want life; then
+  if [[ -f "$LIFE_DIR/build.py" ]]; then
+    echo "==> life build"
+    python3 "$LIFE_DIR/build.py"
+  fi
+  push_repo "$LIFE_DIR" life \
+    photos essays static build.py README.md .gitignore
+fi
+
+# —— product：模型产品页 ——
+if want product; then
+  if [[ -f "$PRODUCT_DIR/build.py" ]]; then
+    echo "==> product build"
+    python3 "$PRODUCT_DIR/build.py"
+  fi
+  push_repo "$PRODUCT_DIR" product \
+    products static build.py README.md .gitignore
+fi
+
 # —— site 壳：public / scripts / wrangler ——
 if want site; then
   push_repo "$SITE_ROOT" site \
@@ -133,6 +157,6 @@ if want site; then
 fi
 
 # 只要动过任一内容仓，或显式 all/site，就触发一次 site 重建
-if want all || want research || want llm || want idea || want vision || want site; then
+if want all || want research || want llm || want idea || want vision || want life || want product || want site; then
   trigger_site
 fi
