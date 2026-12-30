@@ -137,7 +137,7 @@ if want life; then
     python3 "$LIFE_DIR/build.py"
   fi
   push_repo "$LIFE_DIR" life \
-    photos essays static build.py README.md .gitignore
+    page.md photos essays static build.py README.md .gitignore
 fi
 
 # —— product：模型产品页 ——
